@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simon's Friday Quiz</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header {
+            background-color: #673ab7; /* Classic Google Form Purple, or change to your liking */
+            color: white;
+            text-align: center;
+            padding: 1.5rem 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.25rem;
+        }
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        .quiz-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+        }
+        #loading {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.2rem;
+            color: #666;
+            text-align: center;
+        }
+        iframe {
+            width: 100%;
+            height: calc(100vh - 100px); /* Adjusts perfectly to screen height minus header */
+            border: none;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>The Friday Quiz</h1>
+        <p>Good luck!</p>
+    </header>
+
+    <div class="quiz-container">
+        <div id="loading">Loading the quiz... Hang tight!</div>
+        <iframe id="quiz-frame" src="" allow="autoplay"></iframe>
+    </div>
+
+    <script>
+        // Fetch the link from the text file
+        fetch('quiz-link.txt?t=' + new Date().getTime()) // '?t=' prevents browser caching issues
+            .then(response => {
+                if (!response.ok) throw new Error('Network issues fetching the link.');
+                return response.text();
+            })
+            .then(data => {
+                let url = data.trim();
+                
+                // Fail-safe: If Simon accidentally pastes the whole <iframe> tag, extract just the URL
+                if (url.includes('src=')) {
+                    const match = url.match(/src=["']([^"']+)["']/);
+                    if (match && match[1]) {
+                        url = match[1];
+                    }
+                }
+
+                if (url) {
+                    const iframe = document.getElementById('quiz-frame');
+                    iframe.src = url;
+                    
+                    // Hide the loading message once the iframe loads
+                    iframe.onload = () => {
+                        document.getElementById('loading').style.display = 'none';
+                    };
+                } else {
+                    document.getElementById('loading').innerText = 'No quiz link found for this week!';
+                }
+            })
+            .catch(error => {
+                console.error(error);
+                document.getElementById('loading').innerText = 'Failed to load the quiz link. Please try refreshing.';
+            });
+    </script>
+
+</body>
+</html>
